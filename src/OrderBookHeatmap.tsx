@@ -47,8 +47,10 @@ function OrderBookHeatmap({ columns, binSize }: Props) {
     const last = columns[columns.length - 1];
     const end = last?.t ?? 0;
     const start = Math.min(columns[0]?.t ?? 0, end - MIN_SPAN_MS);
-    const low = last?.base ?? 0;
-    const high = low + (last?.bins.length ?? 1) * binSize;
+    // Cover the whole price path, with the book around it.
+    const margin = ((last?.bins.length ?? 1) * binSize) / 2 * 0.8;
+    const low = Math.min(...columns.map((column) => column.mid)) - margin;
+    const high = Math.max(...columns.map((column) => column.mid)) + margin;
     const plotWidth = Math.max(1, width - AXIS);
     const plotHeight = HEIGHT - FOOT;
     const x = (t: number) => ((t - start) / Math.max(1, end - start)) * plotWidth;
@@ -75,7 +77,7 @@ function OrderBookHeatmap({ columns, binSize }: Props) {
         context.beginPath();
         context.rect(0, 0, plotWidth, plotHeight);
         context.clip();
-        const cell = plotHeight / last.bins.length;
+        const cell = (binSize / (high - low)) * plotHeight;
         columns.forEach((column, index) => {
             const left = x(column.t);
             // Leave a hole where the feed was interrupted.
