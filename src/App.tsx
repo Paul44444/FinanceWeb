@@ -3,6 +3,7 @@ import type { FormEvent } from "react";
 import NetworkCharts from "./NetworkCharts";
 import ElectricityForecast from "./ElectricityForecast";
 import GasForecast from "./GasForecast";
+import MarketMaking from "./MarketMaking";
 
 import LiveLossChart from "./LiveLossChart";
 import type { LiveLossPoint } from "./LiveLossChart";
@@ -25,6 +26,9 @@ interface NetworkResult {
 
 function App() {
     const [activeView, setActiveView] = useState<"stocks" | "electricity" | "gas">("electricity");
+    const [marketMaking, setMarketMaking] = useState(
+        () => window.location.hash === "#market-making",
+    );
     const [x, setX] = useState<number>(5);
     const [y, setY] = useState<number>(7);
     const [result, setResult] = useState<number | null>(null);
@@ -46,6 +50,12 @@ function App() {
         useState<number>(200);
     const [apiBaseUrl, setApiBaseUrl] = useState<string>("");
     const [backendReady, setBackendReady] = useState<boolean>(import.meta.env.DEV);
+
+    useEffect(() => {
+        const update = () => setMarketMaking(window.location.hash === "#market-making");
+        window.addEventListener("hashchange", update);
+        return () => window.removeEventListener("hashchange", update);
+    }, []);
 
     useEffect(() => {
         if (import.meta.env.DEV) {
@@ -158,6 +168,10 @@ function App() {
     }
     const SHOW_CALCULATOR = false;
 
+    if (marketMaking) {
+        return <MarketMaking apiBaseUrl={apiBaseUrl} backendReady={backendReady} />;
+    }
+
     return (
         <main className="app">
             <section className="calculator">
@@ -183,6 +197,12 @@ function App() {
                         onClick={() => setActiveView("stocks")}
                     >
                         Stock experiment
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => { window.location.hash = "market-making"; }}
+                    >
+                        Market making
                     </button>
                 </nav>
 

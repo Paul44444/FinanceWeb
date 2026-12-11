@@ -1,0 +1,17 @@
+[Unit]
+Description=Finance1 order book recorder (Bitstamp BTC/EUR)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/paul/WebstormProjects/finance1
+ExecStart=/home/paul/miniconda3/envs/financeweb/bin/python -m backend.orderbook_recorder
+Restart=always
+RestartSec=5
+TimeoutStopSec=20
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+
+[Install]
+WantedBy=default.target

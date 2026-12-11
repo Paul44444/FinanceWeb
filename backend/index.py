@@ -12,6 +12,7 @@ from fastapi.responses import StreamingResponse
 from backend.main import net_1
 from backend.electricity import train_electricity_forecast
 from backend.gas import train_gas_forecast
+from backend.market_making_api import router as market_making_router
 
 app = FastAPI()
 app.add_middleware(
@@ -24,6 +25,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.include_router(market_making_router)
 
 class CalculationInput(BaseModel):
     x: float
